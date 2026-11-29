@@ -43,6 +43,13 @@ const RecipeDetail = ({recipe}:RecipeDetailProps)=>{
         <Button onClick={toggleSteps}>
             {showSteps ? "Masquer les étapes" : "Afficher les étapes"}
         </Button>
+        {showSteps && (
+            <ol>
+        {recipe.steps.map((r, index) => (
+        <li key={index}>{r}</li>
+        ))}
+        </ol>
+)}
         
         
        
