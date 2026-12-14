@@ -1,0 +1,43 @@
+import { useState } from "react";
+import type { ChangeEvent, SubmitEvent } from "react";
+import { Link, useNavigate } from "react-router";
+import { Alert, Button, Stack, TextField, Typography } from "@mui/material";
+
+interface LoginPageProps {
+  onLogin: (email: string, password: string) => Promise<void>;
+}
+
+const LoginPage = ({ onLogin }: LoginPageProps) => {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [error, setError] = useState<string | null>(null);
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+    try {
+      await onLogin(form.email, form.password);
+      navigate("/");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erreur inconnue");
+    }
+  };
+
+  return (
+    <Stack component="form" spacing={2} onSubmit={handleSubmit}>
+      <Typography variant="h5">Connexion</Typography>
+      <TextField label="Email" name="email" type="email" value={form.email} onChange={handleChange} />
+      <TextField label="Mot de passe" name="password" type="password" value={form.password} onChange={handleChange} />
+      {error && <Alert severity="error">{error}</Alert>}
+      <Button type="submit" variant="contained">Se connecter</Button>
+      <Button component={Link} to="/register">Pas de compte ? S'inscrire</Button>
+    </Stack>
+  );
+};
+
+export default LoginPage;

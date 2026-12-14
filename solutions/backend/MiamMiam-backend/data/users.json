@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "email": "admin@miammiam.be",
+    "password": "admin",
+    "first_name": "Admin",
+    "last_name": "MiamMiam",
+    "role": "admin",
+    "favorites": [
+      1,
+      4
+    ],
+    "created_at": "2026-09-01T08:00:00.000Z",
+    "updated_at": "2026-09-01T08:00:00.000Z"
+  },
+  {
+    "id": 2,
+    "email": "alice@vinci.be",
+    "password": "alice",
+    "first_name": "Alice",
+    "last_name": "Dupont",
+    "role": "user",
+    "favorites": [
+      3
+    ],
+    "created_at": "2026-09-01T08:00:00.000Z",
+    "updated_at": "2026-09-01T08:00:00.000Z"
+  },
+  {
+    "id": 3,
+    "email": "bob@vinci.be",
+    "password": "bob",
+    "first_name": "Bob",
+    "last_name": "Martin",
+    "role": "user",
+    "favorites": [],
+    "created_at": "2026-09-01T08:00:00.000Z",
+    "updated_at": "2026-09-01T08:00:00.000Z"
+  },
+  {
+    "id": 4,
+    "email": "caca@gmail.com",
+    "password": "$2b$10$ekfzvS4nojTcW49dTovX7OMRdxa8p/gs17Rrf2e4XjEfCptIn5KVq",
+    "first_name": "dkqhzdkHQ",
+    "last_name": "qzhdKLQHZd",
+    "role": "user",
+    "favorites": [],
+    "created_at": "2026-12-14T10:15:09.377Z",
+    "updated_at": "2026-12-14T10:15:09.377Z"
+  },
+  {
+    "id": 5,
+    "email": "pipi@gmail.com",
+    "password": "$2b$10$LkV/TyA9tdMrwsp8XNPzKuTTUJD8gvLz.rmq6YjpnKROGQA01.cdW",
+    "first_name": "caca",
+    "last_name": "caca",
+    "role": "user",
+    "favorites": [],
+    "created_at": "2026-12-14T10:16:42.140Z",
+    "updated_at": "2026-12-14T10:16:42.140Z"
+  }
+]
