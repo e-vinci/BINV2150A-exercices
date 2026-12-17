@@ -1,0 +1,39 @@
+@server = http://localhost:3000
+
+### Tous les livres -> 200
+GET {{server}}/books
+
+### Un livre -> 200
+GET {{server}}/books/1
+
+### Livre inconnu -> 404
+GET {{server}}/books/999
+
+### Id invalide -> 400
+GET {{server}}/books/abc
+
+### Ajouter un livre -> 201 + le livre créé (disponible)
+# @name created
+POST {{server}}/books
+Content-Type: application/json
+
+{
+  "title": "Dune",
+  "author": "Frank Herbert",
+  "year": 1965
+}
+
+### Corps invalide -> 400
+POST {{server}}/books
+Content-Type: application/json
+
+{
+  "title": "",
+  "year": "pas une année"
+}
+
+### Supprimer le livre créé -> 204
+DELETE {{server}}/books/{{created.response.body.id}}
+
+### Supprimer un livre inconnu -> 404
+DELETE {{server}}/books/999
