@@ -1,0 +1,203 @@
+# SOLUTION EC16 - étape 4 : fichier ajouté (chaque route des livres et chaque cas d'erreur, extension VSCode REST Client)
+# SOLUTION EC18 - étapes 1 à 3 : routes protégées, emprunts et « mes emprunts ». À lancer dans l'ordre, depuis data/books.json
+# de départ : le livre 2 est emprunté par Alice (id 2), le livre 5 par Bob (id 3), les autres sont disponibles.
+
+@server = http://localhost:3000
+
+### Connexion d'Alice -> 200 { token }
+# @name alice
+POST {{server}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@vinci.be",
+  "password": "alice"
+}
+
+### Connexion de Bob -> 200 { token }
+# @name bob
+POST {{server}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "bob@vinci.be",
+  "password": "bob"
+}
+
+### Connexion de l'administrateur -> 200 { token }
+# @name admin
+POST {{server}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@vinci.be",
+  "password": "admin"
+}
+
+### Tous les livres -> 200 [8 livres { id, title, author, year, borrowerId }]
+GET {{server}}/books
+
+### Un livre -> 200
+GET {{server}}/books/1
+
+### Id inconnu -> 404
+GET {{server}}/books/999
+
+### Id non numérique -> 404
+GET {{server}}/books/abc
+
+### Création sans token -> 401
+POST {{server}}/books
+Content-Type: application/json
+
+{
+  "title": "Le Comte de Monte-Cristo",
+  "author": "Alexandre Dumas",
+  "year": 1844
+}
+
+### Création avec un token invalide -> 401
+POST {{server}}/books
+Content-Type: application/json
+Authorization: pas-un-token
+
+{
+  "title": "Le Comte de Monte-Cristo",
+  "author": "Alexandre Dumas",
+  "year": 1844
+}
+
+### Création par Alice -> 201 { id: 9, ..., borrowerId: null }
+# @name create
+POST {{server}}/books
+Content-Type: application/json
+Authorization: {{alice.response.body.token}}
+
+{
+  "title": "Le Comte de Monte-Cristo",
+  "author": "Alexandre Dumas",
+  "year": 1844
+}
+
+### Corps vide -> 400
+POST {{server}}/books
+Content-Type: application/json
+Authorization: {{alice.response.body.token}}
+
+{}
+
+### Titre vide -> 400
+POST {{server}}/books
+Content-Type: application/json
+Authorization: {{alice.response.body.token}}
+
+{
+  "title": "   ",
+  "author": "Alexandre Dumas",
+  "year": 1844
+}
+
+### Année non numérique -> 400
+POST {{server}}/books
+Content-Type: application/json
+Authorization: {{alice.response.body.token}}
+
+{
+  "title": "Le Comte de Monte-Cristo",
+  "author": "Alexandre Dumas",
+  "year": "1844"
+}
+
+### Année non entière -> 400
+POST {{server}}/books
+Content-Type: application/json
+Authorization: {{alice.response.body.token}}
+
+{
+  "title": "Le Comte de Monte-Cristo",
+  "author": "Alexandre Dumas",
+  "year": 1844.5
+}
+
+### Suppression sans token -> 401
+DELETE {{server}}/books/{{create.response.body.id}}
+
+### Suppression par Alice (pas administratrice) -> 403
+DELETE {{server}}/books/{{create.response.body.id}}
+Authorization: {{alice.response.body.token}}
+
+### Suppression par l'administrateur -> 204
+DELETE {{server}}/books/{{create.response.body.id}}
+Authorization: {{admin.response.body.token}}
+
+### Le même livre une deuxième fois -> 404
+DELETE {{server}}/books/{{create.response.body.id}}
+Authorization: {{admin.response.body.token}}
+
+### Id inconnu -> 404
+DELETE {{server}}/books/999
+Authorization: {{admin.response.body.token}}
+
+### Emprunt sans token -> 401
+PUT {{server}}/books/1/borrow
+
+### Emprunt du livre 1 par Alice -> 204
+PUT {{server}}/books/1/borrow
+Authorization: {{alice.response.body.token}}
+
+### Le livre 1 a maintenant borrowerId: 2 -> 200
+GET {{server}}/books/1
+
+### Le livre 1 emprunté une deuxième fois, par Alice -> 409
+PUT {{server}}/books/1/borrow
+Authorization: {{alice.response.body.token}}
+
+### Le livre 1 emprunté par Bob -> 409
+PUT {{server}}/books/1/borrow
+Authorization: {{bob.response.body.token}}
+
+### Emprunt d'un id inconnu -> 404
+PUT {{server}}/books/999/borrow
+Authorization: {{bob.response.body.token}}
+
+### Mes emprunts sans token -> 401
+GET {{server}}/users/me/loans
+
+### Mes emprunts, Alice -> 200 [livres 1 et 2]
+GET {{server}}/users/me/loans
+Authorization: {{alice.response.body.token}}
+
+### Mes emprunts, Bob -> 200 [livre 5]
+GET {{server}}/users/me/loans
+Authorization: {{bob.response.body.token}}
+
+### Mes emprunts, administrateur -> 200 []
+GET {{server}}/users/me/loans
+Authorization: {{admin.response.body.token}}
+
+### Retour sans token -> 401
+PUT {{server}}/books/1/return
+
+### Retour du livre 1 par Bob (pas l'emprunteur) -> 403
+PUT {{server}}/books/1/return
+Authorization: {{bob.response.body.token}}
+
+### Retour du livre 1 par Alice -> 204
+PUT {{server}}/books/1/return
+Authorization: {{alice.response.body.token}}
+
+### Le livre 1 n'est plus emprunté -> 409
+PUT {{server}}/books/1/return
+Authorization: {{alice.response.body.token}}
+
+### Retour d'un id inconnu -> 404
+PUT {{server}}/books/999/return
+Authorization: {{alice.response.body.token}}
+
+### Retour du livre 5 (emprunté par Bob) par l'administrateur -> 204
+PUT {{server}}/books/5/return
+Authorization: {{admin.response.body.token}}
+
+### Bob l'emprunte à nouveau, pour revenir aux données de départ -> 204
+PUT {{server}}/books/5/borrow
+Authorization: {{bob.response.body.token}}
