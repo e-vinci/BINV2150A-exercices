@@ -1,0 +1,8 @@
+/* SOLUTION EC-Context - étape 1 : fichier ajouté (copie du frontend-boilerplate) */
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}
