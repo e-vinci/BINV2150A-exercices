@@ -1,0 +1,74 @@
+# SOLUTION EC16 - étape 4 : fichier ajouté (chaque route des livres et chaque cas d'erreur, extension VSCode REST Client)
+
+@server = http://localhost:3000
+
+### Tous les livres -> 200 [8 livres]
+GET {{server}}/books
+
+### Un livre -> 200 { id, title, author, year, available }
+GET {{server}}/books/1
+
+### Id inconnu -> 404
+GET {{server}}/books/999
+
+### Id non numérique -> 404
+GET {{server}}/books/abc
+
+### Création -> 201 { id: 9, ..., available: true }
+# @name create
+POST {{server}}/books
+Content-Type: application/json
+
+{
+  "title": "Le Comte de Monte-Cristo",
+  "author": "Alexandre Dumas",
+  "year": 1844
+}
+
+### Le livre créé -> 200
+GET {{server}}/books/{{create.response.body.id}}
+
+### Corps vide -> 400
+POST {{server}}/books
+Content-Type: application/json
+
+{}
+
+### Titre vide -> 400
+POST {{server}}/books
+Content-Type: application/json
+
+{
+  "title": "   ",
+  "author": "Alexandre Dumas",
+  "year": 1844
+}
+
+### Année non numérique -> 400
+POST {{server}}/books
+Content-Type: application/json
+
+{
+  "title": "Le Comte de Monte-Cristo",
+  "author": "Alexandre Dumas",
+  "year": "1844"
+}
+
+### Année non entière -> 400
+POST {{server}}/books
+Content-Type: application/json
+
+{
+  "title": "Le Comte de Monte-Cristo",
+  "author": "Alexandre Dumas",
+  "year": 1844.5
+}
+
+### Suppression du livre créé -> 204
+DELETE {{server}}/books/{{create.response.body.id}}
+
+### Le même livre une deuxième fois -> 404
+DELETE {{server}}/books/{{create.response.body.id}}
+
+### Id inconnu -> 404
+DELETE {{server}}/books/999
