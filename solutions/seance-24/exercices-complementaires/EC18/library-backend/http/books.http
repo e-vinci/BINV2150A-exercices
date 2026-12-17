@@ -1,0 +1,103 @@
+@server = http://localhost:3000
+
+### Connexion Alice -> 200 { token }
+# @name alice
+POST {{server}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@vinci.be",
+  "password": "alice"
+}
+
+### Connexion Bob -> 200 { token }
+# @name bob
+POST {{server}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "bob@vinci.be",
+  "password": "bob"
+}
+
+### Connexion admin -> 200 { token }
+# @name admin
+POST {{server}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@vinci.be",
+  "password": "admin"
+}
+
+### Tous les livres -> 200
+GET {{server}}/books
+
+### Un livre -> 200
+GET {{server}}/books/1
+
+### Livre inconnu -> 404
+GET {{server}}/books/999
+
+### Ajouter un livre sans token -> 401
+POST {{server}}/books
+Content-Type: application/json
+
+{
+  "title": "Dune",
+  "author": "Frank Herbert",
+  "year": 1965
+}
+
+### Ajouter un livre connecté -> 201 + le livre créé (borrowerId null)
+# @name created
+POST {{server}}/books
+Content-Type: application/json
+Authorization: {{alice.response.body.token}}
+
+{
+  "title": "Dune",
+  "author": "Frank Herbert",
+  "year": 1965
+}
+
+### Corps invalide -> 400
+POST {{server}}/books
+Content-Type: application/json
+Authorization: {{alice.response.body.token}}
+
+{
+  "title": ""
+}
+
+### Emprunter (Alice) -> 204
+PUT {{server}}/books/{{created.response.body.id}}/borrow
+Authorization: {{alice.response.body.token}}
+
+### Emprunter un livre déjà emprunté (Bob) -> 409
+PUT {{server}}/books/{{created.response.body.id}}/borrow
+Authorization: {{bob.response.body.token}}
+
+### Mes emprunts (Alice) -> 200
+GET {{server}}/users/me/loans
+Authorization: {{alice.response.body.token}}
+
+### Rendre le livre d'Alice (Bob) -> 403
+PUT {{server}}/books/{{created.response.body.id}}/return
+Authorization: {{bob.response.body.token}}
+
+### Rendre (Alice) -> 204
+PUT {{server}}/books/{{created.response.body.id}}/return
+Authorization: {{alice.response.body.token}}
+
+### Supprimer en tant qu'utilisateur -> 403
+DELETE {{server}}/books/{{created.response.body.id}}
+Authorization: {{alice.response.body.token}}
+
+### Supprimer en tant qu'admin -> 204
+DELETE {{server}}/books/{{created.response.body.id}}
+Authorization: {{admin.response.body.token}}
+
+### Supprimer un livre inconnu (admin) -> 404
+DELETE {{server}}/books/999
+Authorization: {{admin.response.body.token}}
