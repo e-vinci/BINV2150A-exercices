@@ -1,0 +1,104 @@
+@baseUrl = http://localhost:3000
+
+### Liste des livres → 200
+GET {{baseUrl}}/books
+
+### Un livre → 200
+GET {{baseUrl}}/books/1
+
+### Livre inconnu → 404
+GET {{baseUrl}}/books/999
+
+### Création valide → 201, available: true
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "title": "Les Fourmis",
+  "author": "Bernard Werber",
+  "year": 1991
+}
+
+### Création sans titre → 400
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "author": "Bernard Werber",
+  "year": 1991
+}
+
+### Création avec année en texte → 400
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "title": "Les Fourmis",
+  "author": "Bernard Werber",
+  "year": "mille neuf cent"
+}
+
+### Suppression → 204 (remplace 9 par l'id créé plus haut)
+DELETE {{baseUrl}}/books/9
+
+### Suppression d'un id inconnu → 404
+DELETE {{baseUrl}}/books/999
+
+### Login admin
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@vinci.be", "password": "admin" }
+
+### Login utilisateur
+# @name loginUser
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "alice@vinci.be", "password": "alice" }
+
+### POST sans token → 401
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{ "title": "Test", "author": "Auteur", "year": 2000 }
+
+### POST avec token → 201, borrowerId null
+POST {{baseUrl}}/books
+Content-Type: application/json
+Authorization: {{loginUser.response.body.$.token}}
+
+{ "title": "Test", "author": "Auteur", "year": 2000 }
+
+### DELETE en utilisateur → 403
+DELETE {{baseUrl}}/books/9
+Authorization: {{loginUser.response.body.$.token}}
+
+### DELETE en admin → 204
+DELETE {{baseUrl}}/books/9
+Authorization: {{loginAdmin.response.body.$.token}}
+
+### Emprunter un livre libre → 204
+PUT {{baseUrl}}/books/1/borrow
+Authorization: {{loginUser.response.body.$.token}}
+
+### Emprunter le même livre → 409
+PUT {{baseUrl}}/books/1/borrow
+Authorization: {{loginAdmin.response.body.$.token}}
+
+### Rendre un livre emprunté par un autre (non admin) → 403
+PUT {{baseUrl}}/books/1/return
+Authorization: {{loginUser2.response.body.$.token}}
+
+### Mes emprunts → 200
+GET {{baseUrl}}/users/me/loans
+Authorization: {{loginUser.response.body.$.token}}
+
+### Rendre son livre → 204
+PUT {{baseUrl}}/books/1/return
+Authorization: {{loginUser.response.body.$.token}}
+
+### Livre inconnu → 404
+PUT {{baseUrl}}/books/999/borrow
+Authorization: {{loginUser.response.body.$.token}}
