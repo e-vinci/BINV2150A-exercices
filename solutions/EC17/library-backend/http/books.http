@@ -1,0 +1,45 @@
+@baseUrl = http://localhost:3000
+
+### Liste des livres → 200
+GET {{baseUrl}}/books
+
+### Un livre → 200
+GET {{baseUrl}}/books/1
+
+### Livre inconnu → 404
+GET {{baseUrl}}/books/999
+
+### Création valide → 201, available: true
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "title": "Les Fourmis",
+  "author": "Bernard Werber",
+  "year": 1991
+}
+
+### Création sans titre → 400
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "author": "Bernard Werber",
+  "year": 1991
+}
+
+### Création avec année en texte → 400
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "title": "Les Fourmis",
+  "author": "Bernard Werber",
+  "year": "mille neuf cent"
+}
+
+### Suppression → 204 (remplace 9 par l'id créé plus haut)
+DELETE {{baseUrl}}/books/9
+
+### Suppression d'un id inconnu → 404
+DELETE {{baseUrl}}/books/999
