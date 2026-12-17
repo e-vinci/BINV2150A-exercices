@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "title": "Le Petit Prince",
+    "author": "Antoine de Saint-Exupéry",
+    "year": 1943,
+    "borrower_id": null
+  },
+  {
+    "id": 2,
+    "title": "L'Étranger",
+    "author": "Albert Camus",
+    "year": 1942,
+    "borrower_id": 2
+  },
+  {
+    "id": 3,
+    "title": "Les Misérables",
+    "author": "Victor Hugo",
+    "year": 1862,
+    "borrower_id": null
+  },
+  {
+    "id": 4,
+    "title": "1984",
+    "author": "George Orwell",
+    "year": 1949,
+    "borrower_id": null
+  },
+  {
+    "id": 5,
+    "title": "Le Seigneur des anneaux",
+    "author": "J. R. R. Tolkien",
+    "year": 1954,
+    "borrower_id": 3
+  },
+  {
+    "id": 6,
+    "title": "Madame Bovary",
+    "author": "Gustave Flaubert",
+    "year": 1857,
+    "borrower_id": null
+  },
+  {
+    "id": 7,
+    "title": "Fondation",
+    "author": "Isaac Asimov",
+    "year": 1951,
+    "borrower_id": null
+  },
+  {
+    "id": 8,
+    "title": "Germinal",
+    "author": "Émile Zola",
+    "year": 1885,
+    "borrower_id": null
+  }
+]
